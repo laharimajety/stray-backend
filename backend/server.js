@@ -1,11 +1,13 @@
-// ============================================
-// STRAYSYNC - MAIN SERVER
-// ============================================
+
+ // ============================================
+ // STRAYSYNC - MAIN SERVER
+ // ============================================
 
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
 const http = require("http");
+
 require("dotenv").config();
 require("./config/initDatabase");
 
@@ -14,13 +16,18 @@ const { initializeSocket } = require("./config/socket");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Create HTTP server
+// ============================================
+// CREATE HTTP SERVER
+// ============================================
+
 const server = http.createServer(app);
 
-// Initialize Socket.IO
+// ============================================
+// INITIALIZE SOCKET.IO
+// ============================================
+
 const io = initializeSocket(server);
 
-// Make Socket.IO accessible to Express
 app.set("io", io);
 
 // ============================================
@@ -123,12 +130,24 @@ app.use((err, req, res, next) => {
 });
 
 // ============================================
-// START SERVER
+// START SERVER - RAILWAY COMPATIBLE
 // ============================================
 
-server.listen(PORT, () => {
-    console.log(`StraySync server running at http://localhost:${PORT}`);
-    console.log(`Health check: http://localhost:${PORT}/api/health`);
-    console.log("Socket.IO server initialized successfully!");
+server.listen(PORT, "0.0.0.0", () => {
+    console.log("------------------------------------");
+    console.log("STRAYSYNC BACKEND STARTED");
+    console.log("------------------------------------");
+    console.log(`Server running on port: ${PORT}`);
+    console.log("Socket.IO initialized successfully!");
     console.log(`Frontend directory: ${frontendPath}`);
+    console.log("------------------------------------");
+});
+
+// ============================================
+// SERVER ERROR HANDLER
+// ============================================
+
+server.on("error", (err) => {
+    console.error("Server startup error:", err);
+    process.exit(1);
 });
